@@ -1,0 +1,43 @@
+# Build directories
+build/
+_deps/
+bin/
+out/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Makefile
+
+# Compiled object files and binaries
+*.o
+*.obj
+*.so
+*.a
+*.dylib
+*.dll
+*.exe
+*.elf
+*.out
+*.spv
+
+# Python & virtual environments
+.venv/
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE & OS files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
