@@ -28,7 +28,7 @@ VulkanBackend::VulkanBackend(engine::window::PyWindow *dataObjects) {
   this->dataObjects = dataObjects;
 }
 
-VulkanBackend::~VulkanBackend() {}
+VulkanBackend::~VulkanBackend() { device.waitIdle(); }
 
 void VulkanBackend::init(unsigned long displayPtr, unsigned long windowId) {
   createInstance();
@@ -249,8 +249,7 @@ void engine::core::VulkanBackend::createGraphicsPipeline() {
   input_assem_info.setPrimitiveRestartEnable(false);
 
   vk::ShaderModuleCreateInfo shader_module_info;
-  std::vector<uint32_t> vertex_shader_data =
-      Shader::ReadShader("/home/aryan/Documents/engine/Shaders/vert.spv");
+  std::vector<uint32_t> vertex_shader_data = Shader::ReadShader("./vert.spv");
   shader_module_info.setPCode(vertex_shader_data.data());
   shader_module_info.setCodeSize(vertex_shader_data.size() * sizeof(uint32_t));
   vk::raii::ShaderModule vertex_shader_module =
@@ -290,13 +289,13 @@ void engine::core::VulkanBackend::createGraphicsPipeline() {
 
   std::vector<vk::DynamicState> states;
   states.push_back(vk::DynamicState::eViewport);
+  states.push_back(vk::DynamicState::eScissor);
   vk::PipelineDynamicStateCreateInfo dyn_state_info;
   dyn_state_info.setDynamicStateCount(states.size());
   dyn_state_info.setPDynamicStates(states.data());
 
   vk::ShaderModuleCreateInfo frag_module_info;
-  std::vector<uint32_t> frag_shader_data =
-      Shader::ReadShader("/home/aryan/Documents/engine/Shaders/frag.spv");
+  std::vector<uint32_t> frag_shader_data = Shader::ReadShader("./frag.spv");
   frag_module_info.setPCode(frag_shader_data.data());
   frag_module_info.setCodeSize(frag_shader_data.size() * sizeof(uint32_t));
   vk::raii::ShaderModule frag_shader_module =
@@ -378,6 +377,7 @@ void engine::core::VulkanBackend::recordCommands(uint32_t index) {
   commandBuffers[current_index].begin(command_buf_bg_info);
 
   commandBuffers[current_index].setViewport(0, viewport);
+  commandBuffers[current_index].setScissor(0, scissor);
 
   vk::ImageSubresourceRange image_range;
   image_range.setAspectMask(vk::ImageAspectFlagBits::eColor);
@@ -466,6 +466,20 @@ void engine::core::VulkanBackend::createSyncObjects() {
 }
 
 void engine::core::VulkanBackend::mainLoop() {
+  if (dataObjects->getResizeSignal()) {
+    device.waitIdle();
+    images.clear();
+    imageViews.clear();
+    setSurfaceCapabilities();
+    createSwapChain();
+    createImageView();
+    viewport.setHeight(surface_cap.currentExtent.height);
+    viewport.setWidth(surface_cap.currentExtent.width);
+    scissor.setExtent(surface_cap.minImageExtent);
+    scissor.setOffset(vk::Offset2D{0, 0});
+    dataObjects->setResizeSignal(false);
+  }
+
   device.waitForFences(*fences[current_index], VK_TRUE, UINT64_MAX);
 
   vk::AcquireNextImageInfoKHR aquire_info;
@@ -475,11 +489,6 @@ void engine::core::VulkanBackend::mainLoop() {
   aquire_info.setDeviceMask(1 << 0);
 
   vk::ResultValue<uint32_t> result = device.acquireNextImage2KHR(aquire_info);
-  if (dataObjects->getResizeSignal()) {
-    std::cout << "Signal aquired\n";
-    dataObjects->setResizeSignal(false);
-    return;
-  }
 
   uint32_t image_index = result.value;
 

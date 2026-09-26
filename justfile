@@ -1,4 +1,6 @@
-build:
+lib_engine_core:="build/src/cpp/engine_module.cpython-314-x86_64-linux-gnu.so"
+
+build-engine:
     cmake -B build
     cmake --build build
 
@@ -23,3 +25,17 @@ p-file:
 compile-shaders:
     glslc Shaders/shader.vert -o Shaders/vert.spv
     glslc Shaders/shader.frag -o Shaders/frag.spv
+
+move_shaders:
+    mkdir -p dist
+    cp Shaders/vert.spv dist/ && cp Shaders/frag.spv dist/
+
+move-libs:
+    mkdir -p dist/lib
+    cp {{lib_engine_core}} dist/lib/
+
+build: compile-shaders build-engine move-libs move_shaders
+    uv run pyinstaller --onefile --add-binary "{{lib_engine_core}}:lib" ./src/python/main.py
+
+run:
+    ./dist/main

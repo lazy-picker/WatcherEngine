@@ -1,12 +1,13 @@
 #pragma once
 
 namespace engine::window {
-    class PyWindow {
-    private:
-        bool signal=false;
-    public:
-        void init();
-        void setResizeSignal(bool);
-        bool getResizeSignal();
-    };
-}
+class PyWindow {
+private:
+  bool resize_signal = false;
+
+public:
+  void init();
+  void setResizeSignal(bool);
+  bool getResizeSignal();
+};
+} // namespace engine::window

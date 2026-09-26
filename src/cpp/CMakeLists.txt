@@ -25,4 +25,3 @@ target_include_directories(EngineCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../../i
 
 pybind11_add_module(engine_module python/bindings.cpp)
 target_link_libraries(engine_module PRIVATE EngineCore Vulkan::Vulkan X11::X11)
-set_target_properties(engine_module PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../python)

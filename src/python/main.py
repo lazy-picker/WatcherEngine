@@ -1,5 +1,9 @@
+import queue
 import sys
-import time
+from pathlib import Path
+
+script_dir = Path(__file__).resolve().parent
+sys.path.append(str(Path(script_dir / "lib")))
 
 import engine_module
 from PyQt5 import sip
@@ -16,18 +20,24 @@ class Backend(QThread):
         self.vulkan_backend = engine_module.VulkanBackend(self.dataObjects)
         self.vulkan_backend.init(display_handler, w_id)
         self.vulkan_backend.info()
+        self.signal = queue.Queue()
 
     def run(self):
         while not self.isInterruptionRequested():
+            try:
+                self.signal.get_nowait()
+                self.dataObjects.setResizeSignal(True)
+            except queue.Empty:
+                pass
             self.vulkan_backend.Run()
 
 
 class AppWindow(QMainWindow):
-    def __init__(self, display_handler):
+    def __init__(self, display_handler, app):
         super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
-
+        self.counter = 0
         # Connect Sidebar UI Actions
         self.ui.addButton.clicked.connect(self.add_value)
         self.ui.removeButton.clicked.connect(self.remove_value)
@@ -51,8 +61,12 @@ class AppWindow(QMainWindow):
         print("Vulkan Engine Initialized Successfully!")
         # Start the render loop using QTimer (~60 FPS)
 
-    # def resizeEvent(self, event) -> None:
-    #   super().resizeEvent(event)
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self.counter == 0:
+            self.counter = 1
+        else:
+            self.backend.signal.put(1)
 
     def add_value(self):
         name = self.ui.valueInput.text().strip()
@@ -77,14 +91,18 @@ class AppWindow(QMainWindow):
     def clear_values(self):
         self.ui.valuesListWidget.clear()
 
+    def closeEvent(self, event) -> None:
+        self.backend.requestInterruption()
+        self.backend.wait()
+        event.accept()
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
-    # Get the X11 Display Pointer
     display_handler = int(sip.unwrapinstance(QX11Info.display()))
     print(f"Vulkan Ready X11 Display Pointer (dpy): {display_handler}")
 
-    window = AppWindow(display_handler)
+    window = AppWindow(display_handler, app)
 
     sys.exit(app.exec_())

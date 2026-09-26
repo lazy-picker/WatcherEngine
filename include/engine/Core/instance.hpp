@@ -4,16 +4,14 @@
 #include <cstdint>
 #include <vector>
 #define VK_USE_PLATFORM_XLIB_KHR
+#include <X11/Xlib.h>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
-#include <X11/Xlib.h>
 
 namespace engine::core {
 class VulkanBackend {
 private:
-
-    engine::window::PyWindow *dataObjects;
-
+  engine::window::PyWindow *dataObjects;
 
   vk::Viewport viewport;
   vk::Rect2D scissor;
@@ -21,7 +19,7 @@ private:
   std::vector<vk::Fence> imageInFlight;
   std::vector<vk::raii::Semaphore> imageInRendering;
   std::vector<vk::raii::Fence> fences;
-  uint32_t current_index=0;
+  uint32_t current_index = 0;
 
   vk::raii::Context context;
   vk::raii::Instance instance = nullptr;
@@ -32,7 +30,7 @@ private:
   vk::raii::Queue graphicsQueue = nullptr;
   vk::raii::Queue presentQueue = nullptr;
   vk::raii::SwapchainKHR swapChain = nullptr;
-  //vk::raii::Image mssaImage=nullptr;
+  // vk::raii::Image mssaImage=nullptr;
   std::vector<vk::Image> images;
   std::vector<vk::raii::ImageView> imageViews;
   vk::raii::Pipeline graphicsPipeline = nullptr;
@@ -51,7 +49,7 @@ private:
   void createLogicalDevice();
   vk::SurfaceFormatKHR getFormat();
   void createSwapChain();
-  //void createMssaImages();
+  // void createMssaImages();
   void createImageView();
   void createGraphicsPipeline();
   void createCommandPool();
@@ -75,6 +73,5 @@ public:
   void setSurfaceCapabilities();
   void info();
   void Run();
-
 };
 } // namespace engine::core
