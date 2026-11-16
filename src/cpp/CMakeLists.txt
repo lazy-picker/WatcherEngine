@@ -23,5 +23,5 @@ set_target_properties(EngineCore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(EngineCore PRIVATE Vulkan::Vulkan X11::X11)
 target_include_directories(EngineCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 
-pybind11_add_module(engine_module python/bindings.cpp)
+pybind11_add_module(engine_module ${CMAKE_CURRENT_SOURCE_DIR}/Core/python/bindings.cpp)
 target_link_libraries(engine_module PRIVATE EngineCore Vulkan::Vulkan X11::X11)

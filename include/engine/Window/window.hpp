@@ -4,6 +4,7 @@ namespace engine::window {
 class PyWindow {
 private:
   bool resize_signal = false;
+  bool close_signal = false;
 
 public:
   void init();

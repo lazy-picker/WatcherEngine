@@ -44,3 +44,10 @@ __pycache__/
 
 dist/
 main.spec
+test_bins/
+
+# Locally installed GLFW (libs/glfw)
+libs/glfw/
+
+# Local GLFW debug harness
+debug_test/

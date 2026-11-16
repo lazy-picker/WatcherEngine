@@ -1,9 +1,17 @@
+import os
 import queue
 import sys
+import time
 from pathlib import Path
 
-script_dir = Path(__file__).resolve().parent
-sys.path.append(str(Path(script_dir / "lib")))
+if not getattr(sys, "frozen", False):
+    project_root = Path(__file__).resolve().parents[2]
+    build_lib = project_root / "build" / "src" / "cpp"
+    dist_lib = project_root / "dist" / "lib"
+    if build_lib.exists():
+        sys.path.insert(0, str(build_lib))
+    elif dist_lib.exists():
+        sys.path.insert(0, str(dist_lib))
 
 import engine_module
 from PyQt5 import sip
