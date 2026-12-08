@@ -1,8 +1,8 @@
 f_cpp := `find ./src -name '*.cpp' ! -name 'main.cpp' | tr '\n' ' '`
+inc := "-I./include -I./libs/imgui -I./libs/imgui/backends/"
 
 build:
-    mkdir -p ./dist
-    clang++  -I ./include -lglfw  -o ./dist/main {{f_cpp}} ./src/main.cpp
+    clang++ -g -I ./include {{inc}}  -o ./build/main {{f_cpp}} ./src/main.cpp -lglfw -lvulkan
 
 run-cpp:
     ./build/src/cpp/VulkanEngine
@@ -15,17 +15,16 @@ compile-shaders:
     glslc Shaders/shader.frag -o Shaders/frag.spv
 
 move_shaders:
-    mkdir -p dist
-    cp Shaders/vert.spv dist/ && cp Shaders/frag.spv dist/
+    cp Shaders/vert.spv build/ && cp Shaders/frag.spv build/
 
 run:
-    ./dist/main
+    ./build/main
 
 test-dir:
     mkdir -p test_bins
 
-test-models: test-dir
-    clang++ -std=c++20 -I ./include ./src/cpp/Models/models.cpp ./tests/cpp/models_test.cpp -o ./test_bins/model_test
+test: test-dir
+    clang++ -g {{inc}} -o ./test_bins/model_test ./tests/cpp/models_test.cpp ./libs/imgui/imgui.cpp ./libs/imgui/imgui_draw.cpp ./libs/imgui/imgui_tables.cpp ./libs/imgui/imgui_widgets.cpp ./libs/imgui/backends/imgui_impl_glfw.cpp ./libs/imgui/backends/imgui_impl_opengl3.cpp -lglfw -lGL
 
-run-test-models:
+run-test:
     ./test_bins/model_test

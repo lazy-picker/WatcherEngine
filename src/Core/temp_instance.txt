@@ -52,37 +52,6 @@ void VulkanBackend::createSurface(Display *dpy, Window window) {
   surface = vk::raii::SurfaceKHR(instance, createInfo);
 }
 
-void VulkanBackend::pickPhysicalDevice() {
-  vk::raii::PhysicalDevices physicalDevices(instance);
-  for (const auto &dev : physicalDevices) {
-    auto queueFamilies = dev.getQueueFamilyProperties();
-    bool hasGraphics = false;
-    bool hasPresent = false;
-    uint32_t i = 0;
-    for (const auto &queueFamily : queueFamilies) {
-      if (queueFamily.queueFlags & vk::QueueFlagBits::eGraphics) {
-        graphicsQueueFamilyIndex = i;
-        hasGraphics = true;
-      }
-      if (dev.getSurfaceSupportKHR(i, *surface)) {
-        presentQueueFamilyIndex = i;
-        hasPresent = true;
-      }
-      if (hasGraphics && hasPresent)
-        break;
-      i++;
-    }
-
-    if (hasGraphics && hasPresent) {
-      physicalDevice = vk::raii::PhysicalDevice(dev);
-      break;
-    }
-  }
-
-  if (physicalDevice == nullptr) {
-    throw std::runtime_error("failed to find a suitable GPU!");
-  }
-}
 
 void VulkanBackend::createLogicalDevice() {
   std::set<uint32_t> uniqueQueueFamilies = {graphicsQueueFamilyIndex,

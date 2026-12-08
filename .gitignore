@@ -1,16 +1,6 @@
 # Build directories
 build/
-_deps/
-bin/
-out/
 
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-compile_commands.json
-CTestTestfile.cmake
-Makefile
 
 # Compiled object files and binaries
 *.o
@@ -24,16 +14,11 @@ Makefile
 *.out
 *.spv
 
-# Python & virtual environments
+compile_commands.json
+
 .venv/
 .cache/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+
 
 # IDE & OS files
 .DS_Store
@@ -46,8 +31,6 @@ dist/
 main.spec
 test_bins/
 
-# Locally installed GLFW (libs/glfw)
-libs/glfw/
-
 # Local GLFW debug harness
 debug_test/
+imgui.ini

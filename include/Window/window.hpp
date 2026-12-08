@@ -1,23 +1,30 @@
 #pragma once
+#define IMGUI_DEFINE_MATH_OPERATORS
 
+#include "Core/device.hpp"
+#include "imgui.h"
 #include <GLFW/glfw3.h>
-#include <cstdint>
-#include <string>
-class Window {
+#include <vulkan/vulkan_raii.hpp>
+namespace Windows {
+
+class ImguiWindow {
 private:
   // custom destructor
-
-  uint32_t width = 720;
-  uint32_t height = 480;
-  std::string title = "Watcher Engine";
-
-  GLFWwindow *window;
-  uint32_t win_id;
+  const vk::Device &logicalDevice;
+  vk::raii::DescriptorPool descriptor_pool = nullptr;
+  ImDrawData *drawData;
 
 public:
-  Window();
-  ~Window();
+  ImguiWindow(const Windows::GlfwWindow &window, const Instance &,
+              const Device::PhyDevice &, const Device::LDevice &,
+              const Device::Queue &);
+  ~ImguiWindow();
 
-  uint32_t raw_id() const noexcept { return win_id; }
-  const GLFWwindow &raw_window() const noexcept { return *window; }
+  // uint32_t raw_id() const noexcept { return win_id; }
+  // const GLFWwindow &raw_window() const noexcept { return *window; }
+
+  void createIframe();
+
+  ImDrawData *getDrawdata() { return drawData; };
 };
+} // namespace Windows

@@ -8,7 +8,13 @@
     "adapter": "CodeLLDB",
     "type": "lldb",
     "request": "launch",
-    "program": "$ZED_WORKTREE_ROOT/dist/main",
-    "cwd": "$ZED_WORKTREE_ROOT"
+    "program": "$ZED_WORKTREE_ROOT/build/main",
+    "cwd": "$ZED_WORKTREE_ROOT/build/",
+    "build": {
+      "command": "just",
+      "args": ["build"],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    }
+
   }
 ]
